@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healthy Budget Basket</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #27ae60; --green-light: #eafaf1; --green-dark: #1e8449;
+      --red: #e74c3c; --red-light: #fdf0ef;
+      --blue: #2980b9; --blue-light: #ebf5fb;
+      --yellow: #f39c12; --yellow-light: #fef9e7;
+      --purple: #8e44ad; --purple-light: #f5eef8;
+      --orange: #e67e22; --orange-light: #fef0e6;
+      --dark: #2c3e50; --mid: #7f8c8d; --light: #bdc3c7;
+      --bg: #f0f2f5; --white: #fff; --radius: 14px;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--dark); }
+    header { background: linear-gradient(135deg, #27ae60, #1a6b3a); color: white; padding: 22px 20px 18px; text-align: center; }
+    header h1 { font-size: clamp(20px, 5vw, 30px); font-weight: 800; }
+    header p { margin-top: 5px; font-size: 14px; opacity: 0.85; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 18px 14px 60px; }
+
+    .card { background: var(--white); border-radius: var(--radius); padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 16px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media(max-width:460px){ .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+    input, select { width: 100%; padding: 11px 13px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; font-family: inherit; color: var(--dark); background: var(--white); transition: border-color 0.2s; }
+    input:focus, select:focus { outline: none; border-color: var(--green); }
+
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { flex: 1; min-width: 80px; padding: 10px 6px; border: 2px solid #e0e0e0; border-radius: 10px; background: white; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--mid); cursor: pointer; text-align: center; transition: all 0.15s; }
+    .pill.active { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
+    .pill span { display: block; font-size: 20px; margin-bottom: 3px; }
+
+    .btn { width: 100%; margin-top: 14px; padding: 14px; background: var(--green); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+    .btn:hover { background: var(--green-dark); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 8px; border: none; background: var(--green); color: white; font-family: inherit; font-weight: 600; cursor: pointer; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex-shrink: 0; padding: 9px 14px; border: 2px solid #ddd; border-radius: 30px; background: white; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .tab.active { border-color: var(--green); background: var(--green); color: white; }
+
+    .macro-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media(max-width:480px){ .macro-grid { grid-template-columns: repeat(3, 1fr); } }
+    .macro-box { background: var(--bg); border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .macro-box .val { font-size: 19px; font-weight: 800; }
+    .macro-box .lbl { font-size: 11px; color: var(--mid); margin-top: 2px; }
+    .macro-box.cal .val { color: var(--orange); }
+    .macro-box.pro .val { color: var(--blue); }
+    .macro-box.carb .val { color: var(--yellow); }
+    .macro-box.fat .val { color: var(--purple); }
+    .macro-box.fib .val { color: var(--green); }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { background: #eee; border-radius: 6px; height: 10px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
+
+    .days-banner { display: flex; align-items: center; justify-content: space-between; background: var(--green-light); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
+    .days-banner .big { font-size: 26px; font-weight: 800; color: var(--green-dark); }
+    .days-banner .sub { font-size: 12px; color: var(--mid); }
+
+    .cat-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--mid); margin: 14px 0 6px 2px; }
+    .item { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; transition: background 0.15s; }
+    .item:hover { background: #e8ecf0; }
+    .item-top { display: flex; align-items: center; gap: 10px; }
+    .item-icon { font-size: 26px; flex-shrink: 0; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 13px; font-weight: 600; }
+    .item-brand { font-size: 11px; color: var(--mid); }
+    .item-why { font-size: 11px; color: var(--mid); margin-top: 1px; }
+    .item-price { font-weight: 700; font-size: 14px; color: var(--green); flex-shrink: 0; }
+    .item-macros { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e0e0e0; }
+    .macro-tag { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 20px; }
+    .tag-cal  { background: var(--orange-light); color: var(--orange); }
+    .tag-pro  { background: var(--blue-light); color: var(--blue); }
+    .tag-carb { background: var(--yellow-light); color: var(--yellow); }
+    .tag-fat  { background: var(--purple-light); color: var(--purple); }
+    .tag-fib  { background: var(--green-light); color: var(--green-dark); }
+    .item-macros.hidden { display: none; }
+
+    .rank-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .rank-num { font-size: 15px; font-weight: 800; width: 22px; flex-shrink: 0; color: var(--mid); }
+    .rank-num.gold { color: #f1c40f; }
+    .rank-num.silver { color: #aaa; }
+    .rank-num.bronze { color: #cd7f32; }
+    .rank-icon { font-size: 22px; flex-shrink: 0; }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-bar-track { background: #eee; border-radius: 4px; height: 6px; margin-top: 4px; }
+    .rank-bar-fill { height: 100%; border-radius: 4px; background: var(--blue); }
+    .rank-val { font-size: 12px; font-weight: 700; color: var(--blue); flex-shrink: 0; text-align: right; }
+
+    .meal { border-left: 4px solid var(--green); padding: 12px 14px; background: var(--green-light); border-radius: 0 10px 10px 0; margin-bottom: 10px; }
+    .meal-name { font-size: 13px; font-weight: 700; color: var(--green-dark); margin-bottom: 4px; }
+    .meal-desc { font-size: 13px; color: var(--dark); line-height: 1.5; }
+    .meal-macros { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+    /* SEARCH */
+    .search-row { display: flex; gap: 8px; }
+    .search-row input { flex: 1; }
+    #search-results { margin-top: 14px; }
+    .search-product { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; }
+    .search-img { width: 56px; height: 56px; border-radius: 8px; object-fit: contain; background: white; flex-shrink: 0; border: 1px solid #eee; }
+    .search-img-placeholder { width: 56px; height: 56px; border-radius: 8px; background: #eee; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .search-info { flex: 1; min-width: 0; }
+    .search-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .search-brand { font-size: 11px; color: var(--mid); margin-bottom: 6px; }
+    .search-macros-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .search-serving { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--mid); }
+    .search-serving input { width: 60px; padding: 4px 8px; font-size: 13px; }
+    .no-results { text-align: center; padding: 30px; color: var(--mid); font-size: 14px; }
+    .search-spinner { text-align: center; padding: 30px; color: var(--mid); font-size: 14px; }
+
+    /* FAKE */
+    .fake-item { border: 2px solid #fde8e7; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .fake-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .fake-icon { font-size: 26px; flex-shrink: 0; }
+    .fake-name { font-weight: 700; font-size: 14px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-left: 6px; vertical-align: middle; }
+    .badge-red { background: var(--red-light); color: var(--red); }
+    .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+    .fake-claim { font-size: 12px; color: var(--mid); margin-bottom: 5px; }
+    .fake-claim strong { color: var(--yellow); }
+    .fake-truth { font-size: 13px; color: var(--dark); line-height: 1.5; }
+    .fake-swap { margin-top: 8px; font-size: 13px; color: var(--green); font-weight: 600; }
+
+    .disclaimer { font-size: 12px; color: var(--mid); text-align: center; margin-top: 10px; line-height: 1.5; }
+    .hidden { display: none; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .off-badge { display:inline-block; background:#fff3cd; color:#856404; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px; margin-left:6px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Healthy Budget Basket</h1>
+  <p>Real UK products · Real macros · No marketing lies</p>
+</header>
+
+<div class="wrap">
+
+  <!-- PLANNER -->
+  <div class="card">
+    <div class="card-title">Build your basket</div>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div>
+        <label>Your budget (£)</label>
+        <input type="number" id="budget" placeholder="e.g. 30" min="5" max="300">
+      </div>
+      <div>
+        <label>Supermarket</label>
+        <select id="store">
+          <option value="aldi">Aldi</option>
+          <option value="lidl">Lidl</option>
+          <option value="asda">Asda</option>
+          <option value="tesco" selected>Tesco</option>
+          <option value="sainsburys">Sainsbury's</option>
+          <option value="morrisons">Morrisons</option>
+          <option value="waitrose">Waitrose</option>
+        </select>
+      </div>
+    </div>
+    <label style="margin-bottom:8px">Your goal</label>
+    <div class="pill-group" id="goals" style="margin-bottom:12px">
+      <button class="pill" data-goal="lose"><span>🔥</span>Lose fat</button>
+      <button class="pill active" data-goal="maintain"><span>⚖️</span>Maintain</button>
+      <button class="pill" data-goal="gain"><span>💪</span>Build muscle</button>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Diet</label>
+        <select id="diet">
+          <option value="all">Omnivore</option>
+          <option value="veg">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+        </select>
+      </div>
+      <div>
+        <label>Body weight kg <span style="font-weight:400;text-transform:none">(optional)</span></label>
+        <input type="number" id="bodyweight" placeholder="e.g. 75" min="40" max="200">
+      </div>
+    </div>
+    <button class="btn" onclick="buildBasket()">Show me what to buy</button>
+  </div>
+
+  <!-- FOOD SEARCH (always visible) -->
+  <div class="card">
+    <div class="card-title">Search any food — real macros</div>
+    <p style="font-size:12px;color:var(--mid);margin-bottom:10px">Powered by Open Food Facts — a free database of real UK supermarket products.</p>
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="e.g. Quaker Oats, chicken breast, Alpro…" onkeydown="if(event.key==='Enter')searchFood()">
+      <button class="btn-sm" onclick="searchFood()">Search</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- BASKET RESULTS -->
+  <div id="results" class="hidden">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('basket',this)">🛒 Basket</button>
+      <button class="tab" onclick="switchTab('macros',this)">📊 Macros</button>
+      <button class="tab" onclick="switchTab('value',this)">🏆 Best Value</button>
+      <button class="tab" onclick="switchTab('meals',this)">🍽️ Meal Plan</button>
+      <button class="tab" onclick="switchTab('fake',this)">⚠️ Fake Healthy</button>
+    </div>
+
+    <div id="tab-basket" class="tab-content active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-title" style="margin:0">Your basket</div>
+          <div id="total-pill" style="background:var(--green);color:white;padding:5px 14px;border-radius:20px;font-weight:700;font-size:14px"></div>
+        </div>
+        <div id="days-banner" class="days-banner"></div>
+        <div id="basket-items"></div>
+        <div id="leftover" style="text-align:center;padding:10px;background:var(--green-light);border-radius:10px;font-size:13px;color:var(--green-dark);font-weight:600;margin-top:6px"></div>
+        <p class="disclaimer">Prices are approximate UK averages as of early 2025. Tap any item to see its full macro breakdown. Aldi/Lidl own-brand equivalents are ~25% cheaper.</p>
+      </div>
+    </div>
+
+    <div id="tab-macros" class="tab-content">
+      <div class="card">
+        <div class="card-title">Basket macro totals</div>
+        <div class="macro-grid" id="macro-totals"></div>
+        <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:var(--mid)" id="daily-label"></div>
+        <div id="macro-bars"></div>
+        <p class="disclaimer" style="margin-top:12px">Daily averages assume basket split evenly across the days it covers. Protein target based on body weight × goal multiplier.</p>
+      </div>
+    </div>
+
+    <div id="tab-value" class="tab-content">
+      <div class="card">
+        <div class="card-title">Protein per £ — best value items</div>
+        <p style="font-size:12px;color:var(--mid);margin-bottom:12px">Ranked by grams of protein you get per pound spent.</p>
+        <div id="value-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-meals" class="tab-content">
+      <div class="card">
+        <div class="card-title">Sample day — built from your basket</div>
+        <p style="font-size:12px;color:var(--mid);margin-bottom:12px">Adjust portions to hit your calorie target.</p>
+        <div id="meal-plan"></div>
+      </div>
+    </div>
+
+    <div id="tab-fake" class="tab-content">
+      <div class="card">
+        <div class="card-title">Foods marketed as healthy — but aren't</div>
+        <p style="font-size:12px;color:var(--mid);margin-bottom:14px">Clever marketing vs what's actually in them.</p>
+        <div id="fake-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── STORE MULTIPLIERS ────────────────────────────────────────────────────────
+const storeMult = { aldi:0.75, lidl:0.77, asda:0.88, tesco:1.0, sainsburys:1.08, morrisons:1.0, waitrose:1.25 };
+
+// ─── GOAL TARGETS ─────────────────────────────────────────────────────────────
+const goalTargets = {
+  lose:     { cal:1600, proteinMult:2.2, carb:150, fat:60,  fibre:30, label:'Fat loss' },
+  maintain: { cal:2000, proteinMult:1.8, carb:220, fat:70,  fibre:30, label:'Maintenance' },
+  gain:     { cal:2600, proteinMult:2.4, carb:300, fat:80,  fibre:30, label:'Muscle gain' },
+};
+
+// ─── REAL UK PRODUCTS ─────────────────────────────────────────────────────────
+// macros = whole pack totals  |  basePrice = Tesco approximate price £
+const items = [
+  // PROTEIN
+  { cat:'Protein', icon:'🥚', name:'Tesco Free Range Mixed Eggs 12pk', brand:'Tesco',
+    why:'Complete protein, vitamins D & B12', basePrice:2.50, priority:1, diet:['egg'],
+    m:{ cal:840, pro:72, carb:0, fat:60, fib:0 } },
+
+  { cat:'Protein', icon:'🐟', name:'Princes Sardines in Brine ×2 (120g)', brand:'Princes',
+    why:'Omega-3, vitamin D, calcium from bones', basePrice:1.80, priority:2, diet:['fish'],
+    m:{ cal:180, pro:40, carb:0, fat:4, fib:0 } },
+
+  { cat:'Protein', icon:'🍗', name:'Tesco British Chicken Breast Fillets 500g', brand:'Tesco',
+    why:'Highest protein per £ of any meat', basePrice:3.50, priority:3, diet:['meat'],
+    m:{ cal:550, pro:103, carb:0, fat:7, fib:0 } },
+
+  { cat:'Protein', icon:'🫘', name:'Napolina Chick Peas in Water 2×400g', brand:'Napolina',
+    why:'Plant protein + fibre, very cheap per serving', basePrice:1.20, priority:2, diet:[],
+    m:{ cal:480, pro:28, carb:88, fat:6, fib:24 } },
+
+  { cat:'Protein', icon:'🌿', name:'Tesco Red Split Lentils 500g', brand:'Tesco',
+    why:'Iron, folate, high plant protein — makes 6+ meals', basePrice:1.10, priority:3, diet:[],
+    m:{ cal:1645, pro:120, carb:270, fat:5, fib:40 } },
+
+  { cat:'Protein', icon:'🐟', name:'John West Tuna in Spring Water 3×145g', brand:'John West',
+    why:'High protein, low fat, long shelf life', basePrice:2.50, priority:3, diet:['fish'],
+    m:{ cal:288, pro:63, carb:0, fat:3, fib:0 } },
+
+  { cat:'Protein', icon:'🫘', name:'Tesco Black Beans in Water 2×400g', brand:'Tesco',
+    why:'Plant protein, iron, fibre', basePrice:1.10, priority:4, diet:[],
+    m:{ cal:480, pro:30, carb:82, fat:2, fib:28 } },
+
+  // VEGETABLES
+  { cat:'Vegetables', icon:'🥦', name:'Birds Eye Steamfresh Broccoli Florets 640g', brand:'Birds Eye',
+    why:'Vitamin C & K, ready in 4 mins from frozen', basePrice:1.50, priority:1, diet:[],
+    m:{ cal:192, pro:19, carb:13, fat:3, fib:19 } },
+
+  { cat:'Vegetables', icon:'🌿', name:'Tesco Frozen Whole Leaf Spinach 900g', brand:'Tesco',
+    why:'Iron & folate — frozen locks in nutrients', basePrice:1.40, priority:1, diet:[],
+    m:{ cal:189, pro:22, carb:11, fat:3, fib:14 } },
+
+  { cat:'Vegetables', icon:'🥕', name:'Tesco Carrots Loose 1kg', brand:'Tesco',
+    why:'Beta-carotene, long shelf life, cheap', basePrice:0.65, priority:1, diet:[],
+    m:{ cal:410, pro:10, carb:96, fat:2, fib:28 } },
+
+  { cat:'Vegetables', icon:'🧅', name:'Tesco Brown Onions 1kg', brand:'Tesco',
+    why:'Base for almost every meal', basePrice:0.85, priority:1, diet:[],
+    m:{ cal:360, pro:9, carb:83, fat:1, fib:14 } },
+
+  { cat:'Vegetables', icon:'🍅', name:'Napolina Chopped Tomatoes 4×400g', brand:'Napolina',
+    why:'Lycopene, vitamin C — cheap meal base', basePrice:1.75, priority:1, diet:[],
+    m:{ cal:264, pro:12, carb:48, fat:4, fib:8 } },
+
+  { cat:'Vegetables', icon:'🥬', name:'Tesco Frozen Mixed Vegetables 1kg', brand:'Tesco',
+    why:'Easy 5-a-day, microwave in 4 mins', basePrice:1.10, priority:2, diet:[],
+    m:{ cal:320, pro:17, carb:55, fat:2, fib:22 } },
+
+  { cat:'Vegetables', icon:'🍠', name:'Tesco Sweet Potatoes 1kg', brand:'Tesco',
+    why:'Vitamin A, slow-release energy', basePrice:1.50, priority:3, diet:[],
+    m:{ cal:860, pro:16, carb:200, fat:2, fib:24 } },
+
+  // FRUIT
+  { cat:'Fruit', icon:'🍌', name:'Tesco Bananas Loose (×6 ~600g)', brand:'Tesco',
+    why:'Potassium, quick energy, cheapest fruit per calorie', basePrice:0.75, priority:1, diet:[],
+    m:{ cal:500, pro:6, carb:126, fat:1, fib:11 } },
+
+  { cat:'Fruit', icon:'🍎', name:'Tesco Class I Eating Apples 6pk', brand:'Tesco',
+    why:'Fibre, vitamin C, no prep needed', basePrice:1.25, priority:2, diet:[],
+    m:{ cal:348, pro:2, carb:88, fat:1, fib:12 } },
+
+  { cat:'Fruit', icon:'🫐', name:'Tesco Frozen Fruits of the Forest 500g', brand:'Tesco',
+    why:'Antioxidants — frozen is as nutritious as fresh', basePrice:1.80, priority:2, diet:[],
+    m:{ cal:150, pro:2, carb:32, fat:1, fib:6 } },
+
+  // CARBS
+  { cat:'Carbs', icon:'🥣', name:'Quaker Oats Original 1kg', brand:'Quaker',
+    why:'Beta-glucan fibre, slow-release energy, cheap breakfast', basePrice:1.80, priority:1, diet:[],
+    m:{ cal:3610, pro:126, carb:590, fat:77, fib:90 } },
+
+  { cat:'Carbs', icon:'🍚', name:'Tesco Wholegrain Brown Rice 1kg', brand:'Tesco',
+    why:'More fibre & B-vitamins than white rice', basePrice:1.50, priority:2, diet:[],
+    m:{ cal:3500, pro:72, carb:748, fat:28, fib:32 } },
+
+  { cat:'Carbs', icon:'🍞', name:'Warburtons Wholemeal Sliced Bread 800g', brand:'Warburtons',
+    why:'Fibre, more filling than white', basePrice:1.40, priority:2, diet:[],
+    m:{ cal:1680, pro:72, carb:296, fat:24, fib:64 } },
+
+  { cat:'Carbs', icon:'🍝', name:'Tesco Wholewheat Penne Pasta 500g', brand:'Tesco',
+    why:'Slower energy release than white pasta', basePrice:1.00, priority:3, diet:[],
+    m:{ cal:1635, pro:70, carb:315, fat:8, fib:48 } },
+
+  // DAIRY & FATS
+  { cat:'Dairy & Fats', icon:'🥛', name:'Tesco Whole Milk 2L', brand:'Tesco',
+    why:'Calcium, vitamin D, protein — full fat, not skimmed', basePrice:1.55, priority:2, diet:['dairy'],
+    m:{ cal:1280, pro:64, carb:96, fat:72, fib:0 } },
+
+  { cat:'Dairy & Fats', icon:'🫙', name:'Tesco Greek Style Natural Yogurt 500g', brand:'Tesco',
+    why:'Protein, probiotics — full fat, not low fat', basePrice:1.50, priority:2, diet:['dairy'],
+    m:{ cal:615, pro:38, carb:26, fat:38, fib:0 } },
+
+  { cat:'Dairy & Fats', icon:'🫒', name:'Filippo Berio Extra Virgin Olive Oil 500ml', brand:'Filippo Berio',
+    why:'Monounsaturated fats, anti-inflammatory', basePrice:3.50, priority:3, diet:[],
+    m:{ cal:4100, pro:0, carb:0, fat:460, fib:0 } },
+
+  { cat:'Dairy & Fats', icon:'🥜', name:'Meridian Natural Peanut Butter 340g', brand:'Meridian',
+    why:'Ingredients: peanuts only. No palm oil, no sugar', basePrice:2.50, priority:3, diet:[],
+    m:{ cal:2040, pro:86, carb:56, fat:168, fib:20 } },
+
+  // EXTRAS
+  { cat:'Extras', icon:'🧄', name:'Tesco Garlic Loose (1 bulb)', brand:'Tesco',
+    why:'Allicin — anti-inflammatory, anti-bacterial', basePrice:0.45, priority:2, diet:[],
+    m:{ cal:40, pro:2, carb:8, fat:0, fib:1 } },
+
+  { cat:'Extras', icon:'🌿', name:'Tesco Mixed Herbs 14g', brand:'Tesco',
+    why:'Flavour without salt, sugar or calories', basePrice:0.80, priority:3, diet:[],
+    m:{ cal:35, pro:2, carb:5, fat:1, fib:2 } },
+
+  { cat:'Extras', icon:'🍫', name:"Green & Black's Dark Chocolate 85% 90g", brand:"Green & Black's",
+    why:'High cocoa antioxidants — 2 squares a day max', basePrice:1.80, priority:4, diet:[],
+    m:{ cal:527, pro:8, carb:18, fat:46, fib:9 } },
+];
+
+// ─── FAKE HEALTHY ─────────────────────────────────────────────────────────────
+const fakeHealthy = [
+  { icon:'🥣', name:'Special K / Most "diet" cereals', badge:'High sugar', badgeType:'red',
+    claim:'Claims: "Helps you lose weight", "high in vitamins"',
+    truth:'Often 17–25% sugar per serving. Ultra-processed. Vitamins are sprayed on — your body absorbs very little. Causes blood sugar spikes and leaves you hungry an hour later.',
+    swap:'Swap: Quaker Oats — same carbs, 10× more fibre, keeps you full for hours.' },
+  { icon:'😇', name:'Müller Light / Low-fat yoghurts', badge:'Ultra-processed', badgeType:'red',
+    claim:'Claims: "0% fat", "only 99 calories"',
+    truth:'Fat replaced with artificial sweeteners and thickeners. Removing fat also removes fat-soluble vitamins. Full-fat yoghurt is nutritionally superior.',
+    swap:'Swap: Tesco Greek Style Natural Yogurt full-fat — real protein, no sweeteners.' },
+  { icon:'🥤', name:'Innocent Smoothies / Fruit Juice', badge:'Sugar bomb', badgeType:'red',
+    claim:'Claims: "One of your 5-a-day", "natural"',
+    truth:'250ml orange juice = same sugar as a Coke (~26g). Juicing removes fibre so sugar hits blood fast. "Natural sugar" still spikes insulin.',
+    swap:'Swap: Eat the whole fruit. Blend it (keeps the fibre). Plain water.' },
+  { icon:'🌾', name:'Granola (most supermarket brands)', badge:'High sugar', badgeType:'red',
+    claim:'Claims: "Natural", "wholesome", "with honey"',
+    truth:'Most UK granolas are 25–35% sugar and high in saturated fat. Honey is still sugar. Often more calories per serving than a Mars bar.',
+    swap:'Swap: Plain Quaker Oats with banana and nuts — you control what goes in.' },
+  { icon:'💪', name:'Protein bars (most brands)', badge:'Candy bar in disguise', badgeType:'yellow',
+    claim:'Claims: "High protein", "supports muscle recovery"',
+    truth:'Most contain 20–35g sugar and ultra-processed ingredients: syrups, soy isolate, palm oil, 15+ additives. Protein is often poor quality. Basically a chocolate bar with a gym aesthetic.',
+    swap:'Swap: 2 boiled eggs or Greek yoghurt — real protein, zero additives.' },
+  { icon:'🍫', name:'Nakd / "Raw" bars', badge:'High sugar', badgeType:'yellow',
+    claim:'Claims: "Natural", "no refined sugar", "raw"',
+    truth:'Dates are the main ingredient at ~65% sugar. "No refined sugar" is a marketing trick. Your body processes date sugar almost identically to table sugar. A Nakd bar has ~18g sugar.',
+    swap:'Swap: Handful of mixed nuts + piece of fruit. Less sugar, more satiety.' },
+  { icon:'🥗', name:'"Light" & "Healthy" ready meals', badge:'Ultra-processed', badgeType:'red',
+    claim:'Claims: "Under 400 calories", "balanced meal"',
+    truth:'Calories cut by shrinking portions and adding water-heavy fillers. Still ultra-processed: additives, emulsifiers, flavour enhancers. Leaves you hungry 2 hours later.',
+    swap:'Swap: Napolina chickpeas + tinned tomatoes + garlic + spices. 15 mins, under £1, far better macros.' },
+  { icon:'🧃', name:'Vitamin Water / Flavoured waters', badge:'Liquid sugar', badgeType:'red',
+    claim:'Claims: "Enhanced with vitamins", "hydration+"',
+    truth:"Glacéau Vitamin Water has ~23g sugar per bottle. The vitamins are added at doses your kidneys just excrete. You're buying coloured sugar water.",
+    swap:'Swap: Tap water. If genuinely deficient in vitamins, eat real food or take a proper supplement.' },
+  { icon:'🥜', name:'Reduced-fat peanut butter', badge:'Worse than original', badgeType:'yellow',
+    claim:'Claims: "Lighter", "reduced fat"',
+    truth:'Fat replaced with sugar and maltodextrin. The fat in peanut butter is monounsaturated — the healthy kind. Reduced-fat = worse nutrition profile.',
+    swap:'Swap: Meridian Natural Peanut Butter — ingredients: peanuts. That is it.' },
+  { icon:'🫙', name:'Activia / Probiotic yoghurts', badge:'Overpriced', badgeType:'yellow',
+    claim:'Claims: "Supports digestive health", "live cultures"',
+    truth:"Most probiotic strains don't survive stomach acid in meaningful numbers. Evidence is weak. They also contain added sugar and cost 3× more than plain yoghurt.",
+    swap:'Swap: Plain full-fat Greek yoghurt — naturally has live cultures, no sugar, half the price.' },
+  { icon:'🍵', name:'Detox / slimming teas', badge:'Pseudoscience', badgeType:'red',
+    claim:'Claims: "Detoxes your body", "burns fat"',
+    truth:'Your liver and kidneys are your detox system — they need no help. Most detox teas are just laxatives or diuretics. Any "weight loss" is water.',
+    swap:'Swap: Plain green tea has real antioxidants. Or just water.' },
+  { icon:'🧈', name:'Flora / Sunflower spread ("heart healthy")', badge:'Misleading', badgeType:'yellow',
+    claim:'Claims: "Lowers cholesterol", "heart healthy"',
+    truth:'Ultra-processed with seed oils, emulsifiers and colourings. High in omega-6 which promotes inflammation when not balanced with omega-3.',
+    swap:'Swap: Real butter in moderation, or Filippo Berio extra virgin olive oil.' },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let activeGoal = 'maintain';
+
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    activeGoal = p.dataset.goal;
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+
+// ─── BUILD BASKET ─────────────────────────────────────────────────────────────
+function buildBasket() {
+  const budgetVal = document.getElementById('budget').value;
+  const store = document.getElementById('store').value;
+  const diet = document.getElementById('diet').value;
+  const bw = parseFloat(document.getElementById('bodyweight').value) || 70;
+  const budget = parseFloat(budgetVal);
+  if (!budgetVal || isNaN(budget) || budget < 5) { alert('Please enter a budget of at least £5'); return; }
+
+  const mult = storeMult[store];
+  const goal = goalTargets[activeGoal];
+  const proteinTarget = Math.round(bw * goal.proteinMult);
+  const dietExclude = { veg:['meat','fish'], vegan:['meat','fish','dairy','egg'] }[diet] || [];
+
+  const pool = items
+    .filter(i => !i.diet.some(d => dietExclude.includes(d)))
+    .map(i => ({ ...i, price: parseFloat((i.basePrice * mult).toFixed(2)) }))
+    .sort((a, b) => a.priority - b.priority || a.price - b.price);
+
+  let remaining = budget;
+  const basket = [];
+  for (const item of pool) {
+    if (item.price <= remaining) { basket.push(item); remaining = parseFloat((remaining - item.price).toFixed(2)); }
+    if (remaining < 0.45) break;
+  }
+
+  const spent = parseFloat((budget - remaining).toFixed(2));
+  const totals = basket.reduce((a, i) => ({ cal:a.cal+i.m.cal, pro:a.pro+i.m.pro, carb:a.carb+i.m.carb, fat:a.fat+i.m.fat, fib:a.fib+i.m.fib }), {cal:0,pro:0,carb:0,fat:0,fib:0});
+  const days = Math.max(1, Math.floor(totals.cal / goal.cal));
+  const daily = { cal:Math.round(totals.cal/days), pro:Math.round(totals.pro/days), carb:Math.round(totals.carb/days), fat:Math.round(totals.fat/days), fib:Math.round(totals.fib/days) };
+
+  // ── BASKET TAB ──
+  document.getElementById('total-pill').textContent = `£${spent.toFixed(2)} / £${budget.toFixed(2)}`;
+  document.getElementById('days-banner').innerHTML = `
+    <div><div class="big">${days} days</div><div class="sub">at ${goal.cal} kcal/day (${goal.label})</div></div>
+    <div style="text-align:right"><div style="font-size:20px;font-weight:800;color:var(--green-dark)">£${(spent/days).toFixed(2)}<span style="font-size:12px;font-weight:600">/day</span></div></div>`;
+
+  const catOrder = ['Protein','Vegetables','Fruit','Carbs','Dairy & Fats','Extras'];
+  const grouped = {};
+  basket.forEach(i => { if (!grouped[i.cat]) grouped[i.cat]=[]; grouped[i.cat].push(i); });
+
+  let html = '';
+  catOrder.forEach(cat => {
+    if (!grouped[cat]) return;
+    html += `<div class="cat-title">${cat}</div>`;
+    grouped[cat].forEach((i, idx) => {
+      const id = `bitem-${cat.replace(/\W/g,'')}-${idx}`;
+      html += `
+        <div class="item" onclick="toggleMacros('${id}')">
+          <div class="item-top">
+            <div class="item-icon">${i.icon}</div>
+            <div class="item-info">
+              <div class="item-name">${i.name}</div>
+              <div class="item-brand">${i.brand} · <span style="color:var(--dark)">${i.why}</span></div>
+            </div>
+            <div class="item-price">£${i.price.toFixed(2)}</div>
+          </div>
+          <div class="item-macros hidden" id="${id}">
+            <span class="macro-tag tag-cal">🔥 ${i.m.cal} kcal</span>
+            <span class="macro-tag tag-pro">💪 ${i.m.pro}g protein</span>
+            <span class="macro-tag tag-carb">🌾 ${i.m.carb}g carbs</span>
+            <span class="macro-tag tag-fat">🫒 ${i.m.fat}g fat</span>
+            <span class="macro-tag tag-fib">🌱 ${i.m.fib}g fibre</span>
+          </div>
+        </div>`;
+    });
+  });
+
+  document.getElementById('basket-items').innerHTML = html;
+  document.getElementById('leftover').textContent = remaining >= 0.01 ? `£${remaining.toFixed(2)} left — put it towards extra veg` : 'Budget fully used';
+
+  // ── MACROS TAB ──
+  document.getElementById('macro-totals').innerHTML = `
+    <div class="macro-box cal"><div class="val">${totals.cal.toLocaleString()}</div><div class="lbl">Total kcal</div></div>
+    <div class="macro-box pro"><div class="val">${totals.pro}g</div><div class="lbl">Protein</div></div>
+    <div class="macro-box carb"><div class="val">${totals.carb}g</div><div class="lbl">Carbs</div></div>
+    <div class="macro-box fat"><div class="val">${totals.fat}g</div><div class="lbl">Fat</div></div>
+    <div class="macro-box fib"><div class="val">${totals.fib}g</div><div class="lbl">Fibre</div></div>`;
+
+  document.getElementById('daily-label').textContent = `Daily averages across ${days} days vs ${goal.label} targets`;
+
+  const bars = [
+    { label:'Calories', daily:daily.cal, target:goal.cal, unit:'kcal' },
+    { label:'Protein',  daily:daily.pro, target:proteinTarget, unit:'g' },
+    { label:'Carbs',    daily:daily.carb, target:goal.carb, unit:'g' },
+    { label:'Fat',      daily:daily.fat, target:goal.fat, unit:'g' },
+    { label:'Fibre',    daily:daily.fib, target:goal.fibre, unit:'g' },
+  ];
+  document.getElementById('macro-bars').innerHTML = bars.map(b => {
+    const pct = Math.min(100, Math.round((b.daily/b.target)*100));
+    const col = pct>=90 ? 'var(--green)' : pct>=60 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="bar-row"><div class="bar-label"><span>${b.label}</span><span>${b.daily}${b.unit} / ${b.target}${b.unit} <span style="color:${col};font-size:11px">(${pct}%)</span></span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+  }).join('');
+
+  // ── BEST VALUE TAB ──
+  const ranked = basket.filter(i=>i.m.pro>0).map(i=>({...i, ppp:parseFloat((i.m.pro/i.price).toFixed(1))})).sort((a,b)=>b.ppp-a.ppp);
+  const maxPPP = ranked[0]?.ppp||1;
+  const medals = ['gold','silver','bronze'];
+  document.getElementById('value-list').innerHTML = ranked.map((i,idx)=>`
+    <div class="rank-item">
+      <div class="rank-num ${medals[idx]||''}">${idx+1}</div>
+      <div class="rank-icon">${i.icon}</div>
+      <div class="rank-info">
+        <div class="rank-name">${i.name}</div>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${Math.round((i.ppp/maxPPP)*100)}%"></div></div>
+      </div>
+      <div class="rank-val">${i.ppp}g<br><span style="font-size:10px;color:var(--mid)">per £</span></div>
+    </div>`).join('');
+
+  // ── MEAL PLAN TAB ──
+  const has = n => basket.some(i=>i.name.toLowerCase().includes(n.toLowerCase()));
+  const meals = [];
+  if (has('oat')) meals.push({ name:'Breakfast', icon:'🌅', desc:`80g Quaker Oats made with Tesco Whole Milk. Top with frozen berries (microwave 1 min) and a sliced banana. Optional: 1 tbsp Meridian peanut butter stirred in.`, cal:480, pro:22, carb:74, fat:12 });
+  else meals.push({ name:'Breakfast', icon:'🌅', desc:`3 Tesco eggs scrambled with a handful of frozen spinach. Serve on ${has('bread')?'Warburtons wholemeal toast':'a plate'}.`, cal:380, pro:28, carb:22, fat:20 });
+  if (has('tuna')&&has('bread')) meals.push({ name:'Lunch', icon:'☀️', desc:`John West tuna + 1 tbsp Greek yoghurt (instead of mayo) on 2 slices of Warburtons wholemeal bread. Side of raw Tesco carrots.`, cal:440, pro:42, carb:50, fat:8 });
+  else meals.push({ name:'Lunch', icon:'☀️', desc:`Spiced Napolina chickpea soup: fry onion + garlic, add tinned tomatoes + chickpeas + Tesco mixed herbs. Simmer 15 mins. Makes 3 portions.`, cal:420, pro:22, carb:72, fat:6 });
+  if (has('chicken')) meals.push({ name:'Dinner', icon:'🌙', desc:`Tesco chicken breast (baked with olive oil + garlic + herbs) with Tesco brown rice and Birds Eye broccoli. Cook veg from frozen — no prep.`, cal:560, pro:52, carb:70, fat:10 });
+  else meals.push({ name:'Dinner', icon:'🌙', desc:`Tesco red lentil dhal: fry onion + garlic, add lentils + Napolina chopped tomatoes + spices + 400ml water. Simmer 20 mins. Serve over brown rice. Freezes well.`, cal:540, pro:32, carb:96, fat:6 });
+  const snacks = [has('banana')&&'banana', has('apple')&&'apple', has('peanut')&&'1 tbsp Meridian peanut butter', has('yogh')&&'small pot Tesco Greek yoghurt', has('chocolate')&&'2 squares Green & Black\'s 85%'].filter(Boolean);
+  if (snacks.length) meals.push({ name:'Snacks', icon:'🍎', desc:snacks.join(' · '), cal:220, pro:10, carb:28, fat:8 });
+  const totalMealCal = meals.reduce((a,m)=>a+m.cal,0);
+  document.getElementById('meal-plan').innerHTML = meals.map(m=>`
+    <div class="meal"><div class="meal-name">${m.icon} ${m.name}</div><div class="meal-desc">${m.desc}</div>
+    <div class="meal-macros"><span class="macro-tag tag-cal">🔥 ~${m.cal} kcal</span><span class="macro-tag tag-pro">💪 ~${m.pro}g</span><span class="macro-tag tag-carb">🌾 ~${m.carb}g</span><span class="macro-tag tag-fat">🫒 ~${m.fat}g</span></div></div>`).join('')+
+    `<div style="padding:12px;background:var(--bg);border-radius:10px;text-align:center;font-size:13px;color:var(--mid)">Estimated day total: ~${totalMealCal} kcal · Target: ${goal.cal} kcal</div>`;
+
+  // ── FAKE HEALTHY TAB ──
+  document.getElementById('fake-list').innerHTML = fakeHealthy.map(f=>`
+    <div class="fake-item"><div class="fake-top"><div class="fake-icon">${f.icon}</div><div><span class="fake-name">${f.name}</span><span class="badge badge-${f.badgeType}">${f.badge}</span></div></div>
+    <div class="fake-claim"><strong>Marketing says:</strong> ${f.claim}</div>
+    <div class="fake-truth">${f.truth}</div><div class="fake-swap">${f.swap}</div></div>`).join('');
+
+  document.getElementById('results').classList.remove('hidden');
+  document.getElementById('results').scrollIntoView({ behavior:'smooth' });
+}
+
+// ─── OPEN FOOD FACTS SEARCH ───────────────────────────────────────────────────
+async function searchFood() {
+  const query = document.getElementById('search-input').value.trim();
+  if (!query) return;
+  const el = document.getElementById('search-results');
+  el.innerHTML = `<div class="search-spinner">Searching Open Food Facts…</div>`;
+
+  try {
+    const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=12&fields=product_name,brands,nutriments,quantity,image_small_url`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const products = (data.products || []).filter(p => p.product_name && p.nutriments);
+
+    if (!products.length) {
+      el.innerHTML = `<div class="no-results">No results found for "<strong>${query}</strong>". Try a different search.</div>`;
+      return;
+    }
+
+    el.innerHTML = products.map((p, idx) => {
+      const n = p.nutriments;
+      const cal100  = Math.round(n['energy-kcal_100g'] || n['energy_100g'] / 4.184 || 0);
+      const pro100  = parseFloat((n['proteins_100g']       || 0).toFixed(1));
+      const carb100 = parseFloat((n['carbohydrates_100g']  || 0).toFixed(1));
+      const fat100  = parseFloat((n['fat_100g']            || 0).toFixed(1));
+      const fib100  = parseFloat((n['fiber_100g'] || n['fibre_100g'] || 0).toFixed(1));
+      const brand = p.brands ? p.brands.split(',')[0].trim() : '';
+      const qty = p.quantity || '';
+      const img = p.image_small_url || '';
+      const id = `sr-${idx}`;
+
+      return `
+        <div class="search-product">
+          ${img ? `<img class="search-img" src="${img}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<div class="search-img-placeholder">🍽️</div>`}
+          <div class="search-info">
+            <div class="search-name">${p.product_name}</div>
+            <div class="search-brand">${[brand,qty].filter(Boolean).join(' · ')}</div>
+            <div class="search-macros-row" id="tags-${id}">
+              <span class="macro-tag tag-cal">🔥 ${cal100} kcal</span>
+              <span class="macro-tag tag-pro">💪 ${pro100}g protein</span>
+              <span class="macro-tag tag-carb">🌾 ${carb100}g carbs</span>
+              <span class="macro-tag tag-fat">🫒 ${fat100}g fat</span>
+              <span class="macro-tag tag-fib">🌱 ${fib100}g fibre</span>
+            </div>
+            <div class="search-serving">
+              per
+              <input type="number" id="serving-${id}" value="100" min="1" max="2000" onchange="recalcServing('${id}',${cal100},${pro100},${carb100},${fat100},${fib100})" style="width:60px;padding:4px 8px;font-size:13px">
+              g
+            </div>
+          </div>
+        </div>`;
+    }).join('') + `<p class="disclaimer" style="margin-top:8px">Data from <a href="https://world.openfoodfacts.org" target="_blank" style="color:var(--green)">Open Food Facts</a> (CC BY-SA). Macros shown per 100g unless you change the serving size.</p>`;
+
+  } catch (e) {
+    el.innerHTML = `<div class="no-results">Could not reach Open Food Facts. Check your connection and try again.</div>`;
+  }
+}
+
+function recalcServing(id, cal100, pro100, carb100, fat100, fib100) {
+  const g = parseFloat(document.getElementById(`serving-${id}`).value) || 100;
+  const f = g / 100;
+  document.getElementById(`tags-${id}`).innerHTML = `
+    <span class="macro-tag tag-cal">🔥 ${Math.round(cal100*f)} kcal</span>
+    <span class="macro-tag tag-pro">💪 ${(pro100*f).toFixed(1)}g protein</span>
+    <span class="macro-tag tag-carb">🌾 ${(carb100*f).toFixed(1)}g carbs</span>
+    <span class="macro-tag tag-fat">🫒 ${(fat100*f).toFixed(1)}g fat</span>
+    <span class="macro-tag tag-fib">🌱 ${(fib100*f).toFixed(1)}g fibre</span>`;
+}
+
+function toggleMacros(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('hidden');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+</script>
+</body>
+</html>
